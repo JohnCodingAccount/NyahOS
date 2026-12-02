@@ -3,6 +3,9 @@ import tkinter as tk
 from tkinter import filedialog as fd
 import os 
 
+from file_explorer import FileExplore
+from background_settings import BackdropMenu
+
 black = (0, 0, 0)
 white = (255, 255, 255)
 grey = (53, 60, 77)
@@ -20,6 +23,8 @@ class Screen:
 class NyahOS:
     def __init__(self):
         pg.init()
+        self.file_explorer = FileExplore() 
+        self.backdrop_menu = BackdropMenu()
         self.width, self.height = 1300, 800
         self.win = pg.display.set_mode((self.width, self.height)) #School standard 
         self.running = True 
@@ -31,15 +36,7 @@ class NyahOS:
         self.fe = pg.transform.scale(pg.image.load("fe.png"), (50, 50))
         self.power = pg.transform.scale((pg.image.load("power.png")), (50, 50))
 
-        self.run()
-
-    def save_bg(self, bg:str):
-        self.backdrop = pg.transform.scale(pg.image.load(bg), (self.width, self.height))
-        with open("config.paw", "w") as f: 
-            f.write(bg)
-            f.close()
-        
-        
+        self.run()        
 
     def run(self):
         while self.running:
@@ -49,10 +46,12 @@ class NyahOS:
                     pg.quit()
                 if event.type == pg.MOUSEBUTTONDOWN:
                     if event.button == 3:
-                        self.save_bg(bg = fd.askopenfilename())  
+                        self.backdrop_menu.main_window()
+                        with open("config.paw", "r") as f:
+                            self.backdrop = pg.transform.scale(pg.image.load(f.read()), (self.width, self.height))
                     if event.button == 1:
                         if self.fes.collidepoint(pg.mouse.get_pos()):
-                            print("File Explorer")
+                            self.file_explorer.main_window() 
                         if self.pows.collidepoint(pg.mouse.get_pos()):
                             self.running = False
                             pg.quit()   
